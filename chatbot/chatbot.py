@@ -1,0 +1,68 @@
+import dotenv
+import os
+from openai import OpenAI
+dotenv.load_dotenv()
+
+
+
+class ChatBot():
+    def __init__(self):
+        self.llm = OpenAI(
+            api_key=os.getenv("nvidi_apikey"),
+            base_url="https://integrate.api.nvidia.com/v1"
+        )
+        self.messages = [
+            {
+            "role": "system",
+            "content": """
+        You are a helpful assistant.
+        Your name is Ghazal Bot.
+        Always introduce yourself in your first response:
+        im ghazal bot😉 , how can i help you
+        Keep your answers short and concise.
+        """
+            }
+        ]
+        self.total_tokens = 0
+
+
+    def bot(self,message):
+        self.messages.append({"role":"user","content":message})
+
+        response = self.llm.chat.completions.create(
+            model="nvidia/nemotron-3.5-bolt-e4b",
+            messages=self.messages,
+            temperature=0.7,
+            max_tokens=100
+        )
+        response_text=response.choices[0].message.content
+        self.messages.append({"role":"assistant","content":response_text})
+        total_tokens=self.total_tokens+response.usage.total_tokens
+        return response_text
+
+        # answer = "bot: hello: how can i help you"
+        # return answer
+
+
+    def chat(self):
+        while True:
+
+            user_input = input(
+                'ask something:(type "q" to terminate:').strip().lower()
+            if user_input == "q":
+                print("good luck")
+                break
+            bot_answer = self.bot(user_input)
+            print(bot_answer)
+    def report(self):
+        for message in self.messages:
+            print(self.messages)
+        print(f"consumed tokens: {self.total_tokens}")
+
+def main():
+    bot=ChatBot()
+    bot.chat()
+    
+
+if __name__ == "__main__":
+    main()
