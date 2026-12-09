@@ -37,7 +37,7 @@ class ChatBot():
         )
         response_text=response.choices[0].message.content
         self.messages.append({"role":"assistant","content":response_text})
-        total_tokens=self.total_tokens+response.usage.total_tokens
+        self.total_tokens=self.total_tokens+response.usage.total_tokens
         return response_text
 
         # answer = "bot: hello: how can i help you"
@@ -56,12 +56,13 @@ class ChatBot():
             print(bot_answer)
     def report(self):
         for message in self.messages:
-            print(self.messages)
+            print(message)
         print(f"consumed tokens: {self.total_tokens}")
 
 def main():
     bot=ChatBot()
     bot.chat()
+    bot.report()
     
 
 if __name__ == "__main__":
