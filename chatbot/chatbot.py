@@ -2,7 +2,7 @@ import dotenv
 import os
 from openai import OpenAI
 import tiktoken
-
+from transformers import AutoTokenizer
 dotenv.load_dotenv()
 
 
@@ -10,7 +10,7 @@ dotenv.load_dotenv()
 class ChatBot():
     def __init__(self):
         self.llm = OpenAI(
-            api_key=os.getenv("nvidi_apikey"),
+            api_key=os.getenv("NVIDIA_API_KEY"),
             base_url="https://integrate.api.nvidia.com/v1"
         )
         self.messages = [
@@ -54,7 +54,7 @@ class ChatBot():
 
 
     def chat(self):
-        encoding=tiktoken.get_encoding("cl100k_base")
+        encoding = AutoTokenizer.from_pretrained("Amazon-FMR/Ergo")
         while True:
 
             user_input = input(
@@ -64,12 +64,13 @@ class ChatBot():
                 break
 
             token_count=len(encoding.encode(user_input))
+            print(token_count)
             if token_count>10:
                 print("❌❌your prompt eceeded the limit.try shorter one please❌❌")
                 continue
             bot_answer = self.bot(user_input)
             print(bot_answer)
-            
+
     def report(self):
         for message in self.messages:
             print(message)
