@@ -68,6 +68,10 @@ class ChatBot():
             if token_count>10:
                 print("❌❌your prompt eceeded the limit.try shorter one please❌❌")
                 continue
+            if self.total_tokens>300:
+                print("unfortunately you exceeded the total limit for limit")
+                break
+
             bot_answer = self.bot(user_input)
             print(bot_answer)
 
