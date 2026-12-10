@@ -6,7 +6,6 @@ from transformers import AutoTokenizer
 dotenv.load_dotenv()
 
 
-
 class ChatBot():
     def __init__(self):
         self.llm = OpenAI(
@@ -15,8 +14,8 @@ class ChatBot():
         )
         self.messages = [
             {
-            "role": "system",
-            "content": """
+                "role": "system",
+                "content": """
         You are a helpful assistant.
         Your name is Ghazal Bot.
         Always introduce yourself in your first response:
@@ -26,32 +25,40 @@ class ChatBot():
             }
         ]
         self.total_tokens = 0
-        self.input_tokens=0
-        self.output_tokens=0
+        self.input_tokens = 0
+        self.output_tokens = 0
 
-
-    def bot(self,message):
-        self.messages.append({"role":"user","content":message})
+    def bot(self, message):
+        self.messages.append({"role": "user", "content": message})
 
         response = self.llm.chat.completions.create(
             model="nvidia/nemotron-3.5-bolt-e4b",
             messages=self.messages,
             temperature=0.7,
-            max_tokens=100
+            max_tokens=100,
+            stream=True
         )
-        response_text=response.choices[0].message.content
+        # response_text=response.choices[0].message.content
+        # self.messages.append({"role":"assistant","content":response_text})
+
+        
+        response_text = ""
+        for chunk in response:
+            if chunk.choices:
+                delta = chunk.choices[0].delta.content
+                if delta:
+                    print(delta, end="", flush=True)
+                    response_text += delta
+            if chunk.usage:
+                self.total_tokens=self.total_tokens+chunk.usage.total_tokens
+                self.input_tokens = self.input_tokens+chunk.usage.prompt_tokens
+                self.output_tokens = self.output_tokens+chunk.usage.completion_tokens
+        print()
         self.messages.append({"role":"assistant","content":response_text})
-
-
-        self.total_tokens=self.total_tokens+response.usage.total_tokens
-        self.input_tokens = self.input_tokens+response.usage.prompt_tokens
-        self.output_tokens = self.output_tokens+response.usage.completion_tokens
-
         return response_text
 
-        # answer = "bot: hello: how can i help you"
-        # return answer
-
+                # answer = "bot: hello: how can i help you"
+                # return answer
 
     def chat(self):
         encoding = AutoTokenizer.from_pretrained("Amazon-FMR/Ergo")
@@ -63,17 +70,16 @@ class ChatBot():
                 print("good luck")
                 break
 
-            token_count=len(encoding.encode(user_input))
+            token_count = len(encoding.encode(user_input))
             print(token_count)
-            if token_count>10:
+            if token_count > 10:
                 print("❌❌your prompt eceeded the limit.try shorter one please❌❌")
                 continue
-            if self.total_tokens>300:
+            if self.total_tokens > 300:
                 print("unfortunately you exceeded the total limit for limit")
                 break
 
-            bot_answer = self.bot(user_input)
-            print(bot_answer)
+            self.bot(user_input)
 
     def report(self):
         for message in self.messages:
@@ -81,11 +87,12 @@ class ChatBot():
         print(f"consumed tokens: {self.total_tokens}")
         print(f"$:{(self.input_tokens*0.05+self.output_tokens*0.08)/1_000_000}")
 
+
 def main():
-    bot=ChatBot()
+    bot = ChatBot()
     bot.chat()
     bot.report()
-    
+
 
 if __name__ == "__main__":
     main()
