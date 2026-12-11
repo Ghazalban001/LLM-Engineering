@@ -36,7 +36,8 @@ class ChatBot():
             messages=self.messages,
             temperature=0.7,
             max_tokens=100,
-            stream=True
+            stream=True,
+            stream_options={"include_usage": True}
         )
         # response_text=response.choices[0].message.content
         # self.messages.append({"role":"assistant","content":response_text})
@@ -61,11 +62,11 @@ class ChatBot():
                 # return answer
 
     def chat(self):
-        encoding = AutoTokenizer.from_pretrained("Amazon-FMR/Ergo")
+        encoding = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-7B-Instruct")
         while True:
 
             user_input = input(
-                'ask something:(type "q" to terminate:').strip().lower()
+                'ask something:(type "q" to terminate:)').strip().lower()
             if user_input == "q":
                 print("good luck")
                 break
