@@ -3,6 +3,7 @@ import os
 from openai import OpenAI
 import tiktoken
 from transformers import AutoTokenizer
+import time 
 dotenv.load_dotenv()
 
 
@@ -27,7 +28,13 @@ class ChatBot():
         self.total_tokens = 0
         self.input_tokens = 0
         self.output_tokens = 0
-
+    def trim_message(self,max_number=4):
+        if len(self.messages)<max_number:
+            return
+        system_message=[m for m in self.messages if m["role"]=="system"]
+        other_message=[m for m in self.messages if m["role"]!="system"]
+        trim_messages=other_message[-max_number:]
+        self.messages=[*system_message,*trim_messages]
     def bot(self, message):
         self.messages.append({"role": "user", "content": message})
 
@@ -50,12 +57,14 @@ class ChatBot():
                 if delta:
                     print(delta, end="", flush=True)
                     response_text += delta
+                    time.sleep(0.05)
             if chunk.usage:
                 self.total_tokens=self.total_tokens+chunk.usage.total_tokens
                 self.input_tokens = self.input_tokens+chunk.usage.prompt_tokens
                 self.output_tokens = self.output_tokens+chunk.usage.completion_tokens
         print()
         self.messages.append({"role":"assistant","content":response_text})
+        self.trim_message()
         return response_text
 
                 # answer = "bot: hello: how can i help you"
